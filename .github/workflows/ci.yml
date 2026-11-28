@@ -11,7 +11,7 @@ env:
 jobs:
   test:
     name: Build and test (macOS, Apple Silicon)
-    # Package.swift is swift-tools-version 6.2 (FluidAudio 0.17.7), which needs
+    # Package.swift is swift-tools-version 6.2 (FluidAudio 0.18.4), which needs
     # Xcode 26 or later; macos-26 ships it.
     runs-on: macos-26
     steps:

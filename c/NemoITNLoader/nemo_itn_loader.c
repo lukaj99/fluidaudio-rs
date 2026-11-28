@@ -62,6 +62,11 @@ NEMO_FORWARD(char *, NULL, nemo_normalize_sentence_with_options,
              (input, concat_compound_numbers, max_span_tokens, disable_bare_second))
 NEMO_FORWARD(char *, NULL, nemo_normalize_sentence_lang, (const char *input, const char *lang),
              (input, lang))
+NEMO_FORWARD(char *, NULL, nemo_normalize_sentence_lang_with_options,
+             (const char *input, const char *lang, uint32_t concat_compound_numbers,
+              uint32_t max_span_tokens, uint32_t disable_bare_second, uint32_t small_numbers_as_words),
+             (input, lang, concat_compound_numbers, max_span_tokens, disable_bare_second,
+              small_numbers_as_words))
 NEMO_FORWARD_VOID(nemo_add_rule, (const char *spoken, const char *written), (spoken, written))
 NEMO_FORWARD(int32_t, 0, nemo_remove_rule, (const char *spoken), (spoken))
 NEMO_FORWARD_VOID(nemo_clear_rules, (void), ())

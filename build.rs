@@ -150,10 +150,23 @@ fn split_out_nemo_itn(swift_lib_dir: &Path, out_dir: &Path, manifest_dir: &Path)
         .arg("-Wl,-dead_strip")
         .arg("-o")
         .arg(&dylib));
-    // out_dir is <target>/<profile>/build/<package>-<hash>/out. Copy, then
-    // rename over the old file: rewriting a signed dylib in place can get a
-    // process that has it mapped killed.
-    let profile_dir = out_dir.ancestors().nth(3).unwrap();
+    // Tests find the dylib through FLUIDAUDIO_NEMO_ITN_DYLIB: since Cargo
+    // 1.100 test binaries live under build/<package>/<hash>/out, where no
+    // @executable_path candidate reaches the profile directory.
+    println!(
+        "cargo:rustc-env=FLUIDAUDIO_NEMO_ITN_DYLIB_BUILT={}",
+        dylib.display()
+    );
+    // out_dir is <target>/<profile>/build/<package>-<hash>/out, or since
+    // Cargo 1.100 <target>/<profile>/build/<package>/<hash>/out: the profile
+    // directory is the parent of `build`. Copy, then rename over the old
+    // file: rewriting a signed dylib in place can get a process that has it
+    // mapped killed.
+    let profile_dir = out_dir
+        .ancestors()
+        .find(|dir| dir.file_name().is_some_and(|name| name == "build"))
+        .and_then(Path::parent)
+        .expect("OUT_DIR is not under a Cargo build directory");
     let staged = profile_dir.join(format!("{NEMO_ITN_DYLIB}.tmp"));
     std::fs::copy(&dylib, &staged).unwrap();
     std::fs::rename(&staged, profile_dir.join(NEMO_ITN_DYLIB)).unwrap();

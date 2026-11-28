@@ -254,16 +254,33 @@ fn itn_is_native_available_returns_bool() {
     let _ = audio.itn_is_native_available();
 }
 
-/// The NeMo ITN engine (text-processing-rs) loads from its dylib next to the
-/// test binary, so ITN rewrites spoken forms instead of passing text through.
+/// The NeMo ITN engine (text-processing-rs) loads from the dylib build.rs
+/// built, so ITN rewrites spoken forms instead of passing text through. The
+/// check runs in a child process, since the dylib is looked up once per
+/// process.
 #[test]
 fn itn_runs_the_native_nemo_engine() {
-    let audio = FluidAudio::new().expect("bridge creation");
-    assert!(audio.itn_is_native_available());
-    assert_eq!(
-        audio.itn_normalize("two hundred thirty two").unwrap(),
-        "232"
-    );
+    const NAME: &str = "itn_runs_the_native_nemo_engine";
+    if std::env::var(SCRATCH_CHILD).as_deref() == Ok(NAME) {
+        let audio = FluidAudio::new().expect("bridge creation");
+        assert!(audio.itn_is_native_available());
+        assert_eq!(
+            audio.itn_normalize("two hundred thirty two").unwrap(),
+            "232"
+        );
+        return;
+    }
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", NAME, "--nocapture", "--test-threads=1"])
+        .env(SCRATCH_CHILD, NAME)
+        .env(
+            "FLUIDAUDIO_NEMO_ITN_DYLIB",
+            env!("FLUIDAUDIO_NEMO_ITN_DYLIB_BUILT"),
+        )
+        .output()
+        .expect("spawn child test");
+    let log = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success() && log.contains("1 passed"), "{log}");
 }
 
 /// Without the engine dylib, ITN reports itself unavailable and returns text

@@ -20,7 +20,7 @@ let package = Package(
         // prebuilt Rust staticlib with its own Rust runtime, which cannot share
         // an image with the Rust binary that links us: build.rs moves it into
         // libfluidaudio_nemo_itn.dylib, and NemoITNLoader forwards the calls.
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.17.7"),
+        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.4"),
     ],
     targets: [
         .target(

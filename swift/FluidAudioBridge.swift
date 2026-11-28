@@ -197,9 +197,11 @@ class FluidAudioBridgeInternal {
     /// Trailing zeros that bring `n` samples to `ceil(n / 1280) * 1280 + 160`,
     /// i.e. a valid mel frame count of 8k + 1 (ALIGN).
     ///
-    /// FluidAudio 0.17.7's Unified mel extractor declares `floor(n / 160)`
-    /// valid frames (UnifiedMelExtractor.swift:61-68). When that count mod 8
-    /// is 0 or 7, short clips decode to "" (every jfk prefix up to 1.04 s did).
+    /// FluidAudio's Unified mel extractor (unchanged from 0.17.7 through
+    /// 0.18.4) declares `floor(n / 160)` valid frames
+    /// (UnifiedMelExtractor.swift:61-68), and `UnifiedAsrManager` still feeds
+    /// one-shot input unpadded. When that count mod 8 is 0 or 7, short clips
+    /// decode to "" (every jfk prefix up to 1.04 s did).
     /// Padding to 8k + 1 frames matches the framing FluidAudio's v2 path uses.
     /// On real Speech Commands audio through VoiceFlow's app path (A/B G4c,
     /// APP condition) it cut empty transcripts from 19.5% to 0.35% and raised
@@ -1051,8 +1053,10 @@ class FluidAudioBridgeInternal {
     /// the folder fresh.
     ///
     /// Caches downloaded under FluidAudio 0.14.x can hold a
-    /// `decoder_joint.mlmodelc` without `model.mil`. FluidAudio 0.17.7's cache
-    /// check only looks for `coremldata.bin`, so it loads the bundle, and
+    /// `decoder_joint.mlmodelc` without `model.mil`. FluidAudio 0.18.4's cache
+    /// check requires `model.mil` (`ModelCache.missingProgramFile`), but it
+    /// leaves the optional `decoder_joint.mlmodelc` out of that check and loads
+    /// the bundle whenever it exists, and
     /// Core ML crashes the process (EXC_BAD_ACCESS) instead of throwing, which
     /// means FluidAudio's purge-and-redownload never runs.
     static func removeStaleNemotronCache(at chunkFolder: URL) {
